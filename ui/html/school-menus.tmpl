@@ -1,0 +1,61 @@
+{{define "school-menus.tmpl"}}
+<!doctype html>
+<html lang="fr">
+<head>
+	<title>Menus de Trevor — Cocon</title>
+	{{template "head" .}}
+</head>
+<body>
+	{{template "header" "trevor"}}
+
+	<main class="catalog-panel school-menus-panel">
+		<a class="catalog-back" href="/planned-meals">← Retour aux repas</a>
+		<p class="eyebrow">École</p>
+		<h1 class="page-title">Menus de Trevor</h1>
+		<p class="school-menu-intro">Menus des écoles et des mercredis de Faverges-Seythenex.</p>
+
+		{{if .Error}}
+		<section class="catalog-card school-menu-error">
+			<h2>Menu indisponible</h2>
+			<p>Impossible de récupérer le menu automatiquement.</p>
+			<a href="{{.SourceURL}}" target="_blank" rel="noreferrer">Ouvrir la page de la mairie</a>
+		</section>
+		{{else}}
+		{{if .CurrentMenu}}
+		<section class="catalog-card school-menu-current">
+			<div class="school-menu-heading">
+				<div>
+					<p class="eyebrow">Cette semaine</p>
+					<h2>{{.CurrentMenu.Label}}</h2>
+				</div>
+				<a href="{{.CurrentMenu.URL}}" target="_blank" rel="noreferrer">Ouvrir le PDF ↗</a>
+			</div>
+			<object class="school-menu-pdf" data="{{.CurrentMenu.URL}}" type="application/pdf">
+				<a href="{{.CurrentMenu.URL}}" target="_blank" rel="noreferrer">Ouvrir le PDF des menus</a>
+			</object>
+		</section>
+		{{else}}
+		<section class="catalog-card school-menu-error">
+			<h2>Aucun menu pour cette semaine</h2>
+			<p>Les menus publiés sont listés ci-dessous.</p>
+		</section>
+		{{end}}
+
+		<section class="catalog-card">
+			<h2>Menus publiés</h2>
+			<ul class="school-menu-list">
+				{{range .Menus}}
+				<li{{if .Current}} class="current"{{end}}>
+					<a href="{{.URL}}" target="_blank" rel="noreferrer">{{.Label}}</a>
+					{{if .Current}}<span>Cette semaine</span>{{end}}
+				</li>
+				{{end}}
+			</ul>
+		</section>
+		{{end}}
+
+		<p class="school-menu-source">Source : <a href="{{.SourceURL}}" target="_blank" rel="noreferrer">site de Faverges-Seythenex</a></p>
+	</main>
+</body>
+</html>
+{{end}}

@@ -37,15 +37,12 @@ type Dashboard struct {
 	WeekDays       []WeekDay
 	TodayMeals     []MealCell
 	TodayEvents    []Event
-	TasksRemaining int
-	TasksPreview   []TaskItem
 	GroceriesLeft  int
 	Events         []Event
 	WeekNavigation WeekNavigation
-	WeekQuery      string
 }
 
-func BuildDashboard(meals *store.MealStore, groceries *store.GroceryStore, tasks *store.TaskStore, cal *calendar.Client, weekStart time.Time) (Dashboard, error) {
+func BuildDashboard(meals *store.MealStore, groceries *store.GroceryStore, cal *calendar.Client, weekStart time.Time) (Dashboard, error) {
 	weekEnd := weekStart.AddDate(0, 0, 6)
 	todayWeekStart := helpers.StartOfWeek(time.Now())
 	today := time.Now().Format("2006-01-02")
@@ -68,11 +65,6 @@ func BuildDashboard(meals *store.MealStore, groceries *store.GroceryStore, tasks
 		return Dashboard{}, err
 	}
 
-	tasksBlock, err := BuildDashboardTasks(tasks, weekStart)
-	if err != nil {
-		return Dashboard{}, err
-	}
-
 	events, err := cal.EventsBetween(weekStart, weekEnd.AddDate(0, 0, 1).Add(-time.Second))
 	if err != nil {
 		return Dashboard{}, err
@@ -90,8 +82,6 @@ func BuildDashboard(meals *store.MealStore, groceries *store.GroceryStore, tasks
 		TodayLabel:     helpers.DateLong(time.Now()),
 		WeekRangeLabel: helpers.WeekRange(weekStart),
 		GroceriesLeft:  len(groceriesView.Unchecked),
-		TasksRemaining: tasksBlock.TasksRemaining,
-		TasksPreview:   tasksBlock.TasksPreview,
 	}
 
 	now := time.Now()

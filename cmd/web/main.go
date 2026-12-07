@@ -49,11 +49,16 @@ func main() {
 		log.Fatal(err)
 	}
 
+	catalog := &store.CatalogStore{DB: db}
+	if err := catalog.SeedDefaultSnackIdeas(); err != nil {
+		log.Fatal(err)
+	}
+
 	app := &handlers.Application{
 		Meals:     &store.MealStore{DB: db},
 		Groceries: &store.GroceryStore{DB: db},
+		Catalog:   catalog,
 		Templates: templates,
-		Tasks:     &store.TaskStore{DB: db},
 		Calendar:  calendarClient,
 	}
 

@@ -9,6 +9,7 @@ type Groceries struct {
 	Total     int
 	Unchecked []models.GroceryItem
 	Checked   []models.GroceryItem
+	Foods     []models.Food
 }
 
 func BuildGroceries(groceries *store.GroceryStore) (Groceries, error) {

@@ -1,17 +1,15 @@
 # Cocon
 
-Cocon is a lightweight household dashboard for planning everyday life in one place. It combines weekly meal planning, grocery tracking, tasks, calendar events, and a downloadable weekly summary.
+Cocon is a lightweight household dashboard for planning everyday life in one place. It combines weekly meal planning, grocery tracking, calendar events, and a downloadable weekly summary.
 
 The application is intentionally small and practical: a server-rendered Go web app backed by SQLite, with responsive HTML/CSS and HTMX for fast partial updates without a heavy frontend framework.
 
 ## Features
 
-- Weekly dashboard with meals, tasks, and calendar events
-- Meal planning for breakfast, lunch, and dinner
-- Grocery list with quantities and completion tracking
-- Planned tasks and backlog tasks with categories and due dates
-- Google Calendar integration through an ICS feed
-- Weekly summary exported as PDF
+- Weekly dashboard with meals and calendar events
+- Meal planning for breakfast, lunch, and dinner, with saved dishes and snack ideas
+- Grocery list with quantities, completion tracking, and saved foods
+- Weekly summary exported as PDF, with events sorted by time
 - Responsive desktop and mobile layouts
 - Persistent local SQLite storage
 

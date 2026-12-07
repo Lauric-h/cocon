@@ -4,6 +4,7 @@ import (
 	"cocon/internal/handlers/view"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func (app *Application) createGrocery(w http.ResponseWriter, r *http.Request) {
@@ -11,7 +12,7 @@ func (app *Application) createGrocery(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "formulaire invalide", http.StatusBadRequest)
 		return
 	}
-	name := r.PostForm.Get("name")
+	name := strings.TrimSpace(r.PostForm.Get("name"))
 	if name == "" {
 		http.Error(w, "nom requis", http.StatusBadRequest)
 		return
@@ -20,6 +21,11 @@ func (app *Application) createGrocery(w http.ResponseWriter, r *http.Request) {
 	quantity, err := parseOptionalQuantity(r.PostForm.Get("quantity"))
 	if err != nil {
 		http.Error(w, "quantité invalide", http.StatusBadRequest)
+		return
+	}
+
+	if err := app.Catalog.EnsureFood(name); err != nil {
+		app.serverError(w, err)
 		return
 	}
 
@@ -66,6 +72,11 @@ func (app *Application) clearCheckedGroceries(w http.ResponseWriter, r *http.Req
 
 func (app *Application) renderGroceryList(w http.ResponseWriter) {
 	groceriesView, err := view.BuildGroceries(app.Groceries)
+	if err != nil {
+		app.serverError(w, err)
+		return
+	}
+	groceriesView.Foods, err = app.Catalog.ListFoods()
 	if err != nil {
 		app.serverError(w, err)
 		return

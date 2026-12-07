@@ -19,13 +19,7 @@ func (app *Application) downloadWeeklySummary(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	tasks, err := view.BuildWeekTasks(app.Tasks, weekStart)
-	if err != nil {
-		app.serverError(w, err)
-		return
-	}
-
-	pdfBytes, err := pdfexport.BuildWeeklySummary(weekRangeLabel, days, tasks)
+	pdfBytes, err := pdfexport.BuildWeeklySummary(weekRangeLabel, days)
 	if err != nil {
 		app.serverError(w, err)
 		return

@@ -1,7 +1,7 @@
 {{define "head"}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/app.css?v=3">
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 {{end}}
 
@@ -11,13 +11,13 @@
 	<nav class="nav-group">
 		<a href="/" class="nav-pill{{if eq . "home"}} active{{end}}">⊞ Accueil</a>
 		<a href="/planned-meals" class="nav-pill{{if eq . "meals"}} active{{end}}">🍽️ Repas &amp; Courses</a>
-		<a href="/tasks" class="nav-pill{{if eq . "tasks"}} active{{end}}">✅ Tâches</a>
+		<a href="/trevor-menus" class="nav-pill{{if eq . "trevor"}} active{{end}}">🍽️ Menus de Trevor</a>
 	</nav>
 	<div class="avatar">L</div>
 </header>
 <nav class="mobile-tabbar">
 	<a href="/" class="tab-icon{{if eq . "home"}} active{{end}}" aria-label="Accueil">🏠</a>
 	<a href="/planned-meals" class="tab-icon{{if eq . "meals"}} active{{end}}" aria-label="Repas et courses">🍽️</a>
-	<a href="/tasks" class="tab-icon{{if eq . "tasks"}} active{{end}}" aria-label="Tâches">✅</a>
+	<a href="/trevor-menus" class="tab-icon{{if eq . "trevor"}} active{{end}}" aria-label="Menus de Trevor">🥣</a>
 </nav>
 {{end}}

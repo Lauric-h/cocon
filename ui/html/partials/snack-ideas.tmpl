@@ -1,0 +1,20 @@
+{{define "snack-ideas.tmpl"}}
+<section id="snack-ideas" class="snack-ideas">
+	<p class="eyebrow">Idées</p>
+	<h2 class="page-title" style="font-size:1.875rem;">Goûters</h2>
+
+	<form class="snack-add-form" hx-post="/snack-ideas" hx-target="#snack-ideas" hx-swap="outerHTML" hx-on::after-request="this.reset()">
+		<input type="text" name="name" placeholder="Ajouter une idée…" required>
+		<button type="submit" title="Ajouter">+</button>
+	</form>
+
+	<ul class="snack-ideas-list">
+		{{range .SnackIdeas}}
+		<li>
+			<span>{{.Name}}</span>
+			<a class="snack-idea-delete" href="#" hx-post="/snack-ideas/{{.ID}}/delete" hx-target="#snack-ideas" hx-swap="outerHTML" hx-confirm="Supprimer cette idée ?">✕</a>
+		</li>
+		{{end}}
+	</ul>
+</section>
+{{end}}

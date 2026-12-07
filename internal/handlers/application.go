@@ -12,7 +12,7 @@ import (
 type Application struct {
 	Meals     *store.MealStore
 	Groceries *store.GroceryStore
-	Tasks     *store.TaskStore
+	Catalog   *store.CatalogStore
 	Calendar  *calendar.Client
 	Templates *template.Template
 }
@@ -23,23 +23,22 @@ func (app *Application) Routes() http.Handler {
 	mux.Handle("GET /static/", http.StripPrefix("/static", http.FileServer(http.Dir("./ui/static/"))))
 
 	mux.HandleFunc("GET /{$}", app.dashboardPage)
-	mux.HandleFunc("POST /dashboard/tasks/occurrences/{id}/toggle", app.toggleDashboardTaskOccurrence)
 	mux.HandleFunc("GET /weekly-summary.pdf", app.downloadWeeklySummary)
 
 	mux.HandleFunc("GET /planned-meals", app.plannedMeals)
+	mux.HandleFunc("GET /trevor-menus", app.schoolMenusPage)
+	mux.HandleFunc("GET /catalog", app.catalogPage)
+	mux.HandleFunc("POST /catalog/foods/{id}/delete", app.deleteCatalogFood)
+	mux.HandleFunc("POST /catalog/dishes/{id}/delete", app.deleteCatalogDish)
+	mux.HandleFunc("POST /catalog/snack-ideas/{id}/delete", app.deleteCatalogSnackIdea)
 	mux.HandleFunc("POST /meals", app.upsertMeal)
-	mux.HandleFunc("POST /meals/{id}/delete", app.deleteMeal)
+	mux.HandleFunc("POST /snack-ideas/{id}/delete", app.deleteSnackIdea)
+	mux.HandleFunc("POST /snack-ideas", app.createSnackIdea)
 
 	mux.HandleFunc("POST /groceries", app.createGrocery)
 	mux.HandleFunc("POST /groceries/{id}/toggle", app.toggleGrocery)
 	mux.HandleFunc("POST /groceries/{id}/delete", app.deleteGrocery)
 	mux.HandleFunc("POST /groceries/clear-checked", app.clearCheckedGroceries)
-
-	mux.HandleFunc("GET /tasks", app.tasksPage)
-	mux.HandleFunc("POST /tasks", app.createTask)
-	mux.HandleFunc("POST /tasks/occurrences/{id}/toggle", app.toggleTaskOccurrence)
-	mux.HandleFunc("POST /tasks/{id}/delete", app.deleteTask)
-	mux.HandleFunc("POST /tasks/{id}/plan", app.planTask)
 
 	return mux
 }

@@ -37,13 +37,16 @@
 			<p class="eyebrow">{{.Groceries.Total}} article{{if ne .Groceries.Total 1}}s{{end}}</p>
 			<h2 class="page-title" style="font-size:1.875rem;">Courses</h2>
 
-			<form class="add-item-bar" hx-post="/groceries" hx-target="#grocery-list-wrapper" hx-swap="outerHTML" hx-on::after-request="this.reset()">
-				<input type="text" name="name" placeholder="Ajouter un article…" required>
+			<form class="snack-add-form grocery-add-form" hx-post="/groceries" hx-target="#grocery-list-wrapper" hx-swap="outerHTML" hx-on::after-request="this.reset()">
+				<input type="text" name="name" list="food-options" placeholder="Ajouter un article…" required>
 				<input type="number" name="quantity" placeholder="Qté">
 				<button type="submit">+</button>
 			</form>
+			<a class="catalog-link" href="/catalog">Voir aliments et plats enregistrés</a>
 
 			{{template "grocery-list.tmpl" .Groceries}}
+
+			{{template "snack-ideas.tmpl" .}}
 		</section>
 	</div>
 </body>

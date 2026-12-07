@@ -1,0 +1,68 @@
+{{define "catalog.tmpl"}}
+<!doctype html>
+<html lang="fr">
+<head>
+	<title>Enregistrés — Cocon</title>
+	{{template "head" .}}
+</head>
+<body>
+	{{template "header" "meals"}}
+
+	<main class="catalog-panel">
+		<a class="catalog-back" href="/planned-meals">← Retour aux repas</a>
+		<p class="eyebrow">Bibliothèque</p>
+		<h1 class="page-title">Enregistrés</h1>
+
+		<div class="catalog-grid">
+			<section class="catalog-card">
+				<h2>Aliments</h2>
+				{{if .Foods}}
+				<ul class="catalog-list">
+					{{range .Foods}}
+					<li>
+						<span>{{.Name}}</span>
+						<form method="post" action="/catalog/foods/{{.ID}}/delete" onsubmit="return confirm('Supprimer cet aliment ?')">
+							<button class="catalog-delete" type="submit" title="Supprimer">✕</button>
+						</form>
+					</li>
+					{{end}}
+				</ul>
+				{{else}}<p class="catalog-empty">Aucun aliment enregistré.</p>{{end}}
+			</section>
+
+			<section class="catalog-card">
+				<h2>Plats</h2>
+				{{if .Dishes}}
+				<ul class="catalog-list">
+					{{range .Dishes}}
+					<li>
+						<span>{{.Name}}</span>
+						<form method="post" action="/catalog/dishes/{{.ID}}/delete" onsubmit="return confirm('Supprimer ce plat ?')">
+							<button class="catalog-delete" type="submit" title="Supprimer">✕</button>
+						</form>
+					</li>
+					{{end}}
+				</ul>
+				{{else}}<p class="catalog-empty">Aucun plat enregistré.</p>{{end}}
+			</section>
+
+			<section class="catalog-card">
+				<h2>Idées de goûters</h2>
+				{{if .SnackIdeas}}
+				<ul class="catalog-list">
+					{{range .SnackIdeas}}
+					<li>
+						<span>{{.Name}}</span>
+						<form method="post" action="/catalog/snack-ideas/{{.ID}}/delete" onsubmit="return confirm('Supprimer cette idée ?')">
+							<button class="catalog-delete" type="submit" title="Supprimer">✕</button>
+						</form>
+					</li>
+					{{end}}
+				</ul>
+				{{else}}<p class="catalog-empty">Aucune idée enregistrée.</p>{{end}}
+			</section>
+		</div>
+	</main>
+</body>
+</html>
+{{end}}
