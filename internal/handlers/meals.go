@@ -2,10 +2,10 @@ package handlers
 
 import (
 	"cocon/internal/handlers/view"
+	"cocon/internal/helpers"
 	"cocon/internal/models"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -36,12 +36,17 @@ func (app *Application) plannedMeals(w http.ResponseWriter, r *http.Request) {
 		app.serverError(w, err)
 		return
 	}
-	snackIdeas, err := app.Catalog.ListSnackIdeas()
+	snackIdeas, err := app.Catalog.ListPlannedSnackIdeas(weekStart)
 	if err != nil {
 		app.serverError(w, err)
 		return
 	}
 	mealsView.SnackIdeas = snackIdeas
+	catalogSnackIdeas, err := app.Catalog.ListSnackIdeas()
+	if err != nil {
+		app.serverError(w, err)
+		return
+	}
 	for day := range mealsView.Days {
 		for cell := range mealsView.Days[day].Cells {
 			mealsView.Days[day].Cells[cell].Dishes = dishes
@@ -49,11 +54,12 @@ func (app *Application) plannedMeals(w http.ResponseWriter, r *http.Request) {
 	}
 
 	app.render(w, http.StatusOK, "planned_meals.tmpl", map[string]any{
-		"WeekStart":      mealsView.WeekStart,
-		"Days":           mealsView.Days,
-		"Groceries":      groceriesView,
-		"SnackIdeas":     mealsView.SnackIdeas,
-		"WeekNavigation": buildWeekNavigation("/planned-meals", weekStart),
+		"WeekStart":         mealsView.WeekStart,
+		"Days":              mealsView.Days,
+		"Groceries":         groceriesView,
+		"SnackIdeas":        mealsView.SnackIdeas,
+		"CatalogSnackIdeas": catalogSnackIdeas,
+		"WeekNavigation":    buildWeekNavigation("/planned-meals", weekStart),
 	})
 }
 
@@ -65,7 +71,7 @@ func (app *Application) upsertMeal(w http.ResponseWriter, r *http.Request) {
 
 	dateStr := r.PostForm.Get("date")
 	mealSlot := models.MealSlot(r.PostForm.Get("meal_slot"))
-	dish := strings.TrimSpace(r.PostForm.Get("dish"))
+	dish := helpers.Capitalize(r.PostForm.Get("dish"))
 	notes := r.PostForm.Get("notes")
 
 	date, err := time.Parse("2006-01-02", dateStr)
@@ -98,12 +104,11 @@ func (app *Application) upsertMeal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	app.render(w, http.StatusOK, "meal-cell.tmpl", map[string]any{
-		"Date":       date,
-		"MealSlot":   mealSlot,
-		"Dish":       dish,
-		"Notes":      notes,
-		"DishListID": "dish-options-" + date.Format("20060102") + "-" + string(mealSlot),
-		"Dishes":     dishes,
+		"Date":     date,
+		"MealSlot": mealSlot,
+		"Dish":     dish,
+		"Notes":    notes,
+		"Dishes":   dishes,
 	})
 }
 

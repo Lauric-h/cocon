@@ -24,7 +24,7 @@
 				</div>
 				<div class="meal-grid">
 					{{range .Cells}}
-					<div id="cell-{{.Date.Format "2006-01-02"}}-{{.MealSlot}}">
+					<div id="cell-{{.Date.Format "2006-01-02"}}-{{.MealSlot}}" data-meal-cell>
 						{{template "meal-form" .}}
 					</div>
 					{{end}}
@@ -34,11 +34,22 @@
 		</section>
 
 		<section class="groceries-panel">
-			<p class="eyebrow">{{.Groceries.Total}} article{{if ne .Groceries.Total 1}}s{{end}}</p>
-			<h2 class="page-title" style="font-size:1.875rem;">Courses</h2>
+			<div class="grocery-heading">
+				<div>
+					<p class="eyebrow">{{.Groceries.Total}} article{{if ne .Groceries.Total 1}}s{{end}}</p>
+					<h2 class="page-title" style="font-size:1.875rem;">Courses</h2>
+				</div>
+				<a class="grocery-download" href="/groceries.pdf">Télécharger PDF</a>
+			</div>
 
 			<form class="snack-add-form grocery-add-form" hx-post="/groceries" hx-target="#grocery-list-wrapper" hx-swap="outerHTML" hx-on::after-request="this.reset()">
-				<input type="text" name="name" list="food-options" placeholder="Ajouter un article…" required>
+				<div class="catalog-combobox" data-catalog-combobox>
+					<input type="search" name="name" placeholder="Rechercher ou ajouter…" autocomplete="off" required
+						aria-autocomplete="list" aria-expanded="false">
+					<div class="catalog-options" role="listbox" hidden>
+						{{range .Groceries.Foods}}<button type="button" class="catalog-option" role="option" data-value="{{.Name}}">{{.Name}}</button>{{end}}
+					</div>
+				</div>
 				<input type="number" name="quantity" placeholder="Qté">
 				<button type="submit">+</button>
 			</form>

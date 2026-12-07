@@ -1,6 +1,7 @@
 package store
 
 import (
+	"cocon/internal/helpers"
 	"cocon/internal/models"
 	"database/sql"
 	"strings"
@@ -102,7 +103,7 @@ func (c *CatalogStore) ListDishes() ([]models.Dish, error) {
 	return dishes, rows.Err()
 }
 func (c *CatalogStore) ListSnackIdeas() ([]models.SnackIdea, error) {
-	rows, err := c.DB.Query(`SELECT id, name FROM snack_ideas ORDER BY id ASC`)
+	rows, err := c.DB.Query(`SELECT id, name FROM snack_ideas ORDER BY name COLLATE NOCASE ASC`)
 	if err != nil {
 		return nil, err
 	}
@@ -119,13 +120,91 @@ func (c *CatalogStore) ListSnackIdeas() ([]models.SnackIdea, error) {
 	return ideas, rows.Err()
 }
 
+func (c *CatalogStore) AddPlannedSnackIdea(weekStart time.Time, name string) error {
+	name = helpers.Capitalize(name)
+	if name == "" {
+		return nil
+	}
+
+	tx, err := c.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.Exec(
+		`INSERT INTO snack_ideas (name, normalized_name, created_at)
+		 VALUES (?, ?, ?)
+		 ON CONFLICT(normalized_name) DO NOTHING`,
+		name, strings.ToLower(name), time.Now().Format(time.RFC3339),
+	)
+	if err != nil {
+		return err
+	}
+
+	var snackIdeaID int
+	if err := tx.QueryRow(
+		`SELECT id FROM snack_ideas WHERE normalized_name = ?`,
+		strings.ToLower(name),
+	).Scan(&snackIdeaID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(
+		`INSERT OR IGNORE INTO planned_snack_ideas (week_start, snack_idea_id) VALUES (?, ?)`,
+		weekStart.Format("2006-01-02"), snackIdeaID,
+	); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (c *CatalogStore) ListPlannedSnackIdeas(weekStart time.Time) ([]models.SnackIdea, error) {
+	rows, err := c.DB.Query(`
+		SELECT s.id, s.name
+		FROM planned_snack_ideas p
+		JOIN snack_ideas s ON s.id = p.snack_idea_id
+		WHERE p.week_start = ?
+		ORDER BY s.name COLLATE NOCASE ASC
+	`, weekStart.Format("2006-01-02"))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var ideas []models.SnackIdea
+	for rows.Next() {
+		var idea models.SnackIdea
+		if err := rows.Scan(&idea.ID, &idea.Name); err != nil {
+			return nil, err
+		}
+		ideas = append(ideas, idea)
+	}
+	return ideas, rows.Err()
+}
+
+func (c *CatalogStore) DeletePlannedSnackIdea(weekStart time.Time, id int) error {
+	_, err := c.DB.Exec(
+		`DELETE FROM planned_snack_ideas WHERE week_start = ? AND snack_idea_id = ?`,
+		weekStart.Format("2006-01-02"), id,
+	)
+	return err
+}
+
+func (c *CatalogStore) AddPlannedSnackIdeaByID(weekStart time.Time, id int) error {
+	_, err := c.DB.Exec(`
+		INSERT OR IGNORE INTO planned_snack_ideas (week_start, snack_idea_id)
+		SELECT ?, id FROM snack_ideas WHERE id = ?
+	`, weekStart.Format("2006-01-02"), id)
+	return err
+}
+
 func (c *CatalogStore) DeleteSnackIdea(id int) error {
 	_, err := c.DB.Exec(`DELETE FROM snack_ideas WHERE id = ?`, id)
 	return err
 }
 
 func (c *CatalogStore) ensure(table, name string) error {
-	name = strings.TrimSpace(name)
+	name = helpers.Capitalize(name)
 	if name == "" {
 		return nil
 	}

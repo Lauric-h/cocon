@@ -2,10 +2,27 @@ package handlers
 
 import (
 	"cocon/internal/handlers/view"
+	"cocon/internal/pdfexport"
 	"net/http"
 	"strconv"
 	"strings"
 )
+
+func (app *Application) downloadGroceriesPDF(w http.ResponseWriter, r *http.Request) {
+	items, err := app.Groceries.List()
+	if err != nil {
+		app.serverError(w, err)
+		return
+	}
+	pdfBytes, err := pdfexport.BuildGroceryList(items)
+	if err != nil {
+		app.serverError(w, err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", `attachment; filename="liste-de-courses.pdf"`)
+	_, _ = w.Write(pdfBytes)
+}
 
 func (app *Application) createGrocery(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {

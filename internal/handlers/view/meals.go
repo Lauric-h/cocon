@@ -14,12 +14,11 @@ var mealSlots = []models.MealSlot{
 }
 
 type MealCell struct {
-	Date       time.Time
-	MealSlot   models.MealSlot
-	Dish       string
-	Notes      string
-	DishListID string
-	Dishes     []models.Dish
+	Date     time.Time
+	MealSlot models.MealSlot
+	Dish     string
+	Notes    string
+	Dishes   []models.Dish
 }
 
 type Day struct {
@@ -67,11 +66,10 @@ func BuildPlannedMeals(meals *store.MealStore, weekStart time.Time) (PlannedMeal
 				day.HasMeals = true
 			}
 			day.Cells = append(day.Cells, MealCell{
-				Date:       date,
-				MealSlot:   slot,
-				Dish:       existing.Dish,
-				Notes:      existing.Notes,
-				DishListID: "dish-options-" + date.Format("20060102") + "-" + string(slot),
+				Date:     date,
+				MealSlot: slot,
+				Dish:     existing.Dish,
+				Notes:    existing.Notes,
 			})
 		}
 		days = append(days, day)

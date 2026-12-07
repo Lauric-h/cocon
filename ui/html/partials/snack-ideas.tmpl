@@ -1,10 +1,16 @@
 {{define "snack-ideas.tmpl"}}
 <section id="snack-ideas" class="snack-ideas">
-	<p class="eyebrow">Idées</p>
+	<p class="eyebrow">Idées de la semaine</p>
 	<h2 class="page-title" style="font-size:1.875rem;">Goûters</h2>
 
-	<form class="snack-add-form" hx-post="/snack-ideas" hx-target="#snack-ideas" hx-swap="outerHTML" hx-on::after-request="this.reset()">
-		<input type="text" name="name" placeholder="Ajouter une idée…" required>
+	<div class="snack-add-form">
+		<select name="catalog_id" required hx-post="/planned-snack-ideas?week={{.WeekStart.Format "2006-01-02"}}" hx-trigger="change" hx-target="#snack-ideas" hx-swap="outerHTML">
+			<option value="">Choisir un goûter enregistré…</option>
+			{{range .CatalogSnackIdeas}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+		</select>
+	</div>
+	<form class="snack-add-form" hx-post="/planned-snack-ideas?week={{.WeekStart.Format "2006-01-02"}}" hx-target="#snack-ideas" hx-swap="outerHTML" hx-on::after-request="this.reset()">
+		<input type="text" name="name" placeholder="Ajouter une nouvelle idée…" required>
 		<button type="submit" title="Ajouter">+</button>
 	</form>
 
@@ -12,7 +18,7 @@
 		{{range .SnackIdeas}}
 		<li>
 			<span>{{.Name}}</span>
-			<a class="snack-idea-delete" href="#" hx-post="/snack-ideas/{{.ID}}/delete" hx-target="#snack-ideas" hx-swap="outerHTML" hx-confirm="Supprimer cette idée ?">✕</a>
+			<a class="snack-idea-delete" href="#" hx-post="/planned-snack-ideas/{{.ID}}/delete?week={{$.WeekStart.Format "2006-01-02"}}" hx-target="#snack-ideas" hx-swap="outerHTML" hx-confirm="Retirer cette idée de la semaine ?">✕</a>
 		</li>
 		{{end}}
 	</ul>

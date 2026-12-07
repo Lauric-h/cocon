@@ -16,6 +16,10 @@
 		<div class="catalog-grid">
 			<section class="catalog-card">
 				<h2>Aliments</h2>
+				<form class="catalog-add-form snack-add-form" method="post" action="/catalog/foods">
+					<input type="text" name="name" placeholder="Ajouter un aliment…" required>
+					<button type="submit" title="Ajouter">+</button>
+				</form>
 				{{if .Foods}}
 				<ul class="catalog-list">
 					{{range .Foods}}
@@ -32,6 +36,10 @@
 
 			<section class="catalog-card">
 				<h2>Plats</h2>
+				<form class="catalog-add-form snack-add-form" method="post" action="/catalog/dishes">
+					<input type="text" name="name" placeholder="Ajouter un plat…" required>
+					<button type="submit" title="Ajouter">+</button>
+				</form>
 				{{if .Dishes}}
 				<ul class="catalog-list">
 					{{range .Dishes}}
@@ -48,6 +56,10 @@
 
 			<section class="catalog-card">
 				<h2>Idées de goûters</h2>
+				<form class="catalog-add-form snack-add-form" method="post" action="/catalog/snack-ideas">
+					<input type="text" name="name" placeholder="Ajouter une idée…" required>
+					<button type="submit" title="Ajouter">+</button>
+				</form>
 				{{if .SnackIdeas}}
 				<ul class="catalog-list">
 					{{range .SnackIdeas}}

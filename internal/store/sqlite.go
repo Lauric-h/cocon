@@ -69,6 +69,13 @@ CREATE TABLE IF NOT EXISTS snack_ideas (
 	created_at      TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS planned_snack_ideas (
+	week_start    TEXT NOT NULL,
+	snack_idea_id INTEGER NOT NULL,
+	PRIMARY KEY (week_start, snack_idea_id),
+	FOREIGN KEY (snack_idea_id) REFERENCES snack_ideas(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS catalog_meta (
 	key   TEXT PRIMARY KEY,
 	value TEXT NOT NULL

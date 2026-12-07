@@ -6,11 +6,14 @@
 <form hx-post="/meals" hx-target="closest div" hx-swap="innerHTML">
 	<input type="hidden" name="date" value="{{.Date.Format "2006-01-02"}}">
 	<input type="hidden" name="meal_slot" value="{{.MealSlot}}">
-	<input type="text" name="dish" value="{{.Dish}}" list="{{.DishListID}}" placeholder="Ajouter…"
-		class="meal-input{{if .Dish}} filled{{end}}"
-		hx-post="/meals" hx-trigger="blur, keyup[key=='Enter']" hx-include="closest form" hx-target="closest div" hx-swap="innerHTML">
-	<datalist id="{{.DishListID}}">
-		{{range .Dishes}}<option value="{{.Name}}"></option>{{end}}
-	</datalist>
+	<div class="catalog-combobox" data-catalog-combobox>
+		<input type="search" name="dish" value="{{.Dish}}" placeholder="Rechercher ou ajouter…" autocomplete="off"
+			class="meal-input{{if .Dish}} filled{{end}}"
+			aria-autocomplete="list" aria-expanded="false"
+			hx-post="/meals" hx-trigger="blur, keyup[key=='Enter']" hx-include="closest form" hx-target="closest [data-meal-cell]" hx-swap="innerHTML">
+		<div class="catalog-options" role="listbox" hidden>
+			{{range .Dishes}}<button type="button" class="catalog-option" role="option" data-value="{{.Name}}">{{.Name}}</button>{{end}}
+		</div>
+	</div>
 </form>
 {{end}}

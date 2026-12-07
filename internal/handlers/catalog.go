@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func (app *Application) catalogPage(w http.ResponseWriter, r *http.Request) {
@@ -27,6 +28,40 @@ func (app *Application) catalogPage(w http.ResponseWriter, r *http.Request) {
 		"Dishes":     dishes,
 		"SnackIdeas": snackIdeas,
 	})
+}
+
+func (app *Application) createCatalogFood(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "formulaire invalide", http.StatusBadRequest)
+		return
+	}
+	name := strings.TrimSpace(r.PostForm.Get("name"))
+	if name == "" {
+		http.Error(w, "nom requis", http.StatusBadRequest)
+		return
+	}
+	if err := app.Catalog.EnsureFood(name); err != nil {
+		app.serverError(w, err)
+		return
+	}
+	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
+}
+
+func (app *Application) createCatalogDish(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "formulaire invalide", http.StatusBadRequest)
+		return
+	}
+	name := strings.TrimSpace(r.PostForm.Get("name"))
+	if name == "" {
+		http.Error(w, "nom requis", http.StatusBadRequest)
+		return
+	}
+	if err := app.Catalog.EnsureDish(name); err != nil {
+		app.serverError(w, err)
+		return
+	}
+	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
 }
 
 func (app *Application) deleteCatalogFood(w http.ResponseWriter, r *http.Request) {
